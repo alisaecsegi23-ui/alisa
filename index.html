@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Invitație aniversară</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffd6e7, #ffeef6);
+    font-family: 'Arial', sans-serif;
+}
+
+/* CANVAS */
+canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* BALLOONS */
+.balloon {
+    position: absolute;
+    top: -120px;
+    width: 60px;
+    height: 80px;
+    border-radius: 50%;
+    animation: fall linear infinite;
+    z-index: 0;
+}
+
+.balloon::after {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 40px;
+    background: rgba(0,0,0,0.3);
+    left: 50%;
+    top: 80px;
+}
+
+@keyframes fall {
+    from { transform: translateY(-120px); }
+    to { transform: translateY(120vh); }
+}
+
+/* INVITE */
+.invite {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: all 1.8s ease;
+    z-index: 3;
+}
+
+.invite.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.invite img {
+    max-width: 92%;
+    max-height: 92%;
+    border-radius: 25px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<audio id="music" src="music.mp3"></audio>
+
+<div class="invite" id="invite">
+    <img src="invitation.jpg" alt="Invitație aniversară">
+</div>
+
+<script>
+/* 🎵 MUSIC */
+window.addEventListener('click', () => {
+    document.getElementById('music').play();
+});
+
+/* 💖 HEART CONFETTI */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const hearts = [];
+
+for (let i = 0; i < 220; i++) {
+    hearts.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: Math.random() * 8 + 6,
+        speed: Math.random() * 3 + 1,
+        color: `hsl(${Math.random()*30 + 330},100%,75%)`,
+        rotation: Math.random() * Math.PI
+    });
+}
+
+function drawHeart(x, y, size, rot, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(size/20, size/20);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-10, -10, -25, 10, 0, 25);
+    ctx.bezierCurveTo(25, 10, 10, -10, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+}
+
+function animateConfetti() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    hearts.forEach(h => {
+        drawHeart(h.x, h.y, h.size, h.rotation, h.color);
+        h.y += h.speed;
+        h.rotation += 0.01;
+        if (h.y > canvas.height) {
+            h.y = -20;
+            h.x = Math.random() * canvas.width;
+        }
+    });
+    requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+/* 🎈 BALLOONS */
+for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.left = Math.random()*100 + '%';
+    b.style.background = `hsl(${Math.random()*360},80%,80%)`;
+    b.style.animationDuration = 7 + Math.random()*6 + 's';
+    document.body.appendChild(b);
+}
+
+/* ✨ SHOW INVITE */
+setTimeout(() => {
+    document.getElementById('invite').classList.add('show');
+}, 3500);
+</script>
+
+</body>
+</html>
